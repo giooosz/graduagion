@@ -1,0 +1,946 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="color-scheme" content="dark">
+<title>Missão Graduação — Boxe &amp; Muay Thai</title>
+<style>
+  :root{
+    --bg:#0A0A0D;
+    --panel:#15151B;
+    --panel-elevated:#1D1D24;
+    --border:#2A2A33;
+    --red:#D62828;
+    --red-bright:#FF4B4B;
+    --gold:#D4AF37;
+    --gold-bright:#F1D27A;
+    --text:#F3EFE4;
+    --text-muted:#8C8C97;
+    --font-display:"Arial Black","Helvetica Neue",Arial,sans-serif;
+    --font-body:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif;
+    --font-mono:"Courier New",Courier,monospace;
+  }
+
+  *{box-sizing:border-box;}
+  html,body{margin:0;padding:0;}
+
+  body{
+    min-height:100vh;
+    background-color:var(--bg);
+    background-image:
+      radial-gradient(circle at 18% 12%, rgba(214,40,40,.16), transparent 42%),
+      radial-gradient(circle at 86% 88%, rgba(212,175,55,.10), transparent 45%),
+      repeating-linear-gradient(135deg, rgba(255,255,255,.015) 0px, rgba(255,255,255,.015) 2px, transparent 2px, transparent 14px);
+    font-family:var(--font-body);
+    color:var(--text);
+    display:flex;
+    align-items:center;
+    justify-content:center;
+    padding:28px 16px;
+  }
+
+  .card{
+    width:100%;
+    max-width:420px;
+    background:var(--panel);
+    border:1px solid var(--border);
+    border-radius:22px;
+    padding:28px 24px 26px;
+    box-shadow:0 30px 60px -20px rgba(0,0,0,.6);
+    position:relative;
+    overflow:hidden;
+  }
+
+  .card::before{
+    content:"";
+    position:absolute;
+    top:0;left:0;right:0;
+    height:4px;
+    background:linear-gradient(90deg, var(--red), var(--red-bright) 50%, var(--red));
+  }
+
+  /* ---------- Header ---------- */
+  .eyebrow{
+    margin:0;
+    font-size:.72rem;
+    font-weight:700;
+    letter-spacing:.18em;
+    text-transform:uppercase;
+    color:var(--red-bright);
+  }
+
+  .title{
+    margin:.35rem 0 .2rem;
+    display:flex;
+    flex-wrap:wrap;
+    align-items:baseline;
+    gap:.3rem;
+    line-height:1;
+  }
+
+  .title-num{
+    font-family:var(--font-display);
+    font-weight:900;
+    font-size:clamp(1.7rem,8.5vw,2.3rem);
+    text-transform:uppercase;
+    color:var(--text);
+    text-shadow:0 0 22px rgba(214,40,40,.45);
+  }
+
+  .title-word{
+    font-family:var(--font-display);
+    font-weight:900;
+    font-size:clamp(1.7rem,8.5vw,2.3rem);
+    letter-spacing:.02em;
+    text-transform:uppercase;
+    color:var(--red-bright);
+  }
+
+  .matchup{
+    margin:.2rem 0 .35rem;
+    font-size:.82rem;
+    font-weight:700;
+    letter-spacing:.06em;
+    text-transform:uppercase;
+    color:var(--text-muted);
+  }
+
+  .matchup .vs{color:var(--red-bright);font-weight:900;}
+
+  .subtitle{margin:0;font-size:.92rem;color:var(--text);}
+  .subtitle-meta{margin:.15rem 0 0;font-size:.82rem;color:var(--text-muted);}
+  .subtitle-meta time{color:var(--text);font-weight:600;}
+
+  /* ---------- Fighter / bobblehead ---------- */
+  .fighter{
+    position:relative;
+    height:188px;
+    margin:18px 0 6px;
+    display:flex;
+    align-items:flex-end;
+    justify-content:center;
+  }
+
+  .bobblehead{height:178px;width:auto;display:block;overflow:visible;}
+
+  .pose-victory{display:none;}
+  #bobblehead.is-complete .pose-normal{display:none;}
+  #bobblehead.is-complete .pose-victory{display:block;}
+
+  .eyes-dizzy{opacity:0;}
+  .eyes-one-closed{opacity:0;}
+  .ko-face{opacity:0;}
+  .bandage{opacity:0;}
+  .stars-stage{opacity:0;transform-box:view-box;transform-origin:100px 92px;}
+
+  #headGroup.stage-1 .eyes-normal{opacity:0;}
+  #headGroup.stage-1 .eyes-one-closed{opacity:1;}
+
+  #headGroup.stage-2 .bandage{opacity:1;}
+
+  #headGroup.stage-3 .stars-stage{opacity:1;animation:starsSpin 2.4s linear infinite;}
+
+  #headGroup.stage-4 .eyes-normal{opacity:0;}
+  #headGroup.stage-4 .ko-face{opacity:1;}
+
+  @keyframes starsSpin{
+    from{transform:rotate(0deg);}
+    to{transform:rotate(360deg);}
+  }
+
+  .fighter.hit #headGroup .eyes-normal,
+  .fighter.hit #headGroup .eyes-one-closed,
+  .fighter.hit #headGroup .ko-face{opacity:0;}
+  .fighter.hit #headGroup .eyes-dizzy{opacity:1;}
+
+  #headGroup{
+    transform-box:view-box;
+    transform-origin:100px 152px;
+  }
+
+  .fighter.hit #headGroup{
+    animation:headBobble 1.05s cubic-bezier(.36,.07,.19,.97) .12s 1;
+  }
+
+  @keyframes headBobble{
+    0%{transform:rotate(0deg);}
+    9%{transform:rotate(-27deg);}
+    21%{transform:rotate(17deg);}
+    33%{transform:rotate(-12deg);}
+    45%{transform:rotate(8deg);}
+    57%{transform:rotate(-5deg);}
+    69%{transform:rotate(3deg);}
+    82%{transform:rotate(-1deg);}
+    100%{transform:rotate(0deg);}
+  }
+
+  .glove{
+    position:absolute;
+    left:35%;
+    top:33%;
+    width:46px;
+    height:32px;
+    border-radius:48% 52% 55% 45%/58% 58% 42% 42%;
+    background:linear-gradient(155deg, var(--red-bright), var(--red) 70%);
+    box-shadow:inset 0 -4px 8px rgba(0,0,0,.35), 0 4px 10px rgba(0,0,0,.4);
+    opacity:0;
+    pointer-events:none;
+  }
+
+  .fighter.hit .glove{
+    animation:punchSwipe .42s ease-out 1;
+  }
+
+  @keyframes punchSwipe{
+    0%{transform:translate(calc(-50% - 150px),-50%) rotate(-18deg) scale(.7);opacity:0;}
+    18%{opacity:1;}
+    48%{transform:translate(-50%,-50%) rotate(6deg) scale(1.05);opacity:1;}
+    70%{transform:translate(calc(-50% + 16px),calc(-50% - 6px)) rotate(14deg) scale(1);opacity:1;}
+    100%{transform:translate(calc(-50% + 46px),calc(-50% - 10px)) rotate(22deg) scale(.8);opacity:0;}
+  }
+
+  .impact-burst{
+    position:absolute;
+    left:34%;
+    top:30%;
+    width:42px;
+    height:42px;
+    opacity:0;
+    pointer-events:none;
+    background:
+      radial-gradient(circle, rgba(243,239,228,.95) 0%, rgba(243,239,228,0) 60%);
+    clip-path:polygon(50% 0%,61% 35%,98% 35%,68% 57%,79% 91%,50% 70%,21% 91%,32% 57%,2% 35%,39% 35%);
+  }
+
+  .fighter.hit .impact-burst{
+    animation:burstPop .48s ease-out .14s 1;
+  }
+
+  @keyframes burstPop{
+    0%{transform:translate(-50%,-50%) scale(.1) rotate(0deg);opacity:0;}
+    35%{transform:translate(-50%,-50%) scale(1.15) rotate(10deg);opacity:1;}
+    100%{transform:translate(-50%,-50%) scale(1.6) rotate(16deg);opacity:0;}
+  }
+
+  .impact-word{
+    position:absolute;
+    left:32%;
+    top:24%;
+    transform:translate(-50%,-50%) scale(.4) rotate(-8deg);
+    font-family:var(--font-display);
+    font-weight:900;
+    font-size:1.35rem;
+    color:var(--gold-bright);
+    text-shadow:2px 2px 0 #000, -1px -1px 0 #000, 0 0 14px rgba(212,175,55,.6);
+    opacity:0;
+    pointer-events:none;
+    white-space:nowrap;
+  }
+
+  .fighter.hit .impact-word{
+    animation:impactWordPop .6s ease-out .1s 1;
+  }
+
+  @keyframes impactWordPop{
+    0%{transform:translate(-50%,-50%) scale(.3) rotate(-10deg);opacity:0;}
+    30%{transform:translate(-50%,-50%) scale(1.15) rotate(4deg);opacity:1;}
+    60%{transform:translate(-50%,-50%) scale(1) rotate(-2deg);opacity:1;}
+    100%{transform:translate(-50%,-58%) scale(.9) rotate(0deg);opacity:0;}
+  }
+
+  /* ---------- Scoreboard ---------- */
+  .scoreboard{text-align:center;margin-top:4px;}
+
+  .count-display{
+    font-family:var(--font-mono);
+    font-weight:700;
+    font-size:clamp(2.6rem,11vw,3.1rem);
+    letter-spacing:.04em;
+  }
+
+  #countCurrent{color:var(--red-bright);transition:color .3s;}
+  #countCurrent.done{color:var(--gold);}
+  .count-sep,.count-total{color:var(--text-muted);}
+
+  .count-label{
+    margin:.1rem 0 .35rem;
+    font-size:.74rem;
+    letter-spacing:.1em;
+    text-transform:uppercase;
+    color:var(--text-muted);
+  }
+
+  .remaining-label{
+    margin:0 0 .85rem;
+    font-size:.85rem;
+    font-weight:700;
+    color:var(--red-bright);
+  }
+
+  .remaining-label.urgent{
+    color:var(--gold-bright);
+    text-transform:uppercase;
+    letter-spacing:.05em;
+  }
+
+  .progress-track{display:flex;gap:6px;}
+
+  .segment{
+    flex:1;
+    height:11px;
+    border-radius:4px;
+    background:var(--panel-elevated);
+    border:1px solid var(--border);
+    transition:background .3s, box-shadow .3s, border-color .3s;
+  }
+
+  .segment.filled{
+    background:linear-gradient(135deg, var(--red), var(--red-bright));
+    border-color:transparent;
+    box-shadow:0 0 10px rgba(255,75,75,.5);
+  }
+
+  .segment.filled.complete{
+    background:linear-gradient(135deg, var(--gold), var(--gold-bright));
+    box-shadow:0 0 12px rgba(212,175,55,.6);
+  }
+
+  /* ---------- Stats ---------- */
+  .stats{margin-top:18px;}
+
+  .stat-card{
+    background:var(--panel-elevated);
+    border:1px dashed var(--border);
+    border-radius:14px;
+    padding:.85rem 1rem;
+    text-align:center;
+  }
+
+  .stat-value{
+    margin:0;
+    font-family:var(--font-mono);
+    font-weight:700;
+    font-size:1.7rem;
+    color:var(--text);
+  }
+
+  .stat-label{
+    margin:.15rem 0 0;
+    font-size:.7rem;
+    letter-spacing:.08em;
+    text-transform:uppercase;
+    color:var(--text-muted);
+  }
+
+  /* ---------- Phrase ---------- */
+  .phrase-box{
+    margin:16px 0;
+    min-height:2.6rem;
+    background:var(--panel-elevated);
+    border-left:3px solid var(--red);
+    border-radius:10px;
+    padding:.8rem 1rem;
+    display:flex;
+    align-items:center;
+  }
+
+  .phrase-text{
+    margin:0;
+    font-size:.92rem;
+    font-style:italic;
+    color:var(--text);
+    transition:opacity .18s ease;
+  }
+
+  /* ---------- Congrats ---------- */
+  .congrats{
+    margin:0 0 16px;
+    text-align:center;
+    background:linear-gradient(160deg, rgba(212,175,55,.16), rgba(212,175,55,.04));
+    border:1px solid rgba(212,175,55,.4);
+    border-radius:14px;
+    padding:1.1rem 1rem;
+  }
+
+  .congrats[hidden]{display:none;}
+
+  .congrats-emoji{font-size:1.9rem;margin:0 0 .2rem;}
+  .congrats-title{
+    margin:0 0 .25rem;
+    font-family:var(--font-display);
+    font-weight:900;
+    text-transform:uppercase;
+    letter-spacing:.03em;
+    font-size:1.15rem;
+    color:var(--gold-bright);
+  }
+  .congrats-text{margin:0;font-size:.85rem;color:var(--text-muted);}
+
+  /* ---------- Buttons ---------- */
+  .register-btn{
+    width:100%;
+    padding:1rem 1rem;
+    border:none;
+    border-radius:14px;
+    background:linear-gradient(135deg, var(--red), var(--red-bright));
+    color:#FFF8EC;
+    font-family:var(--font-body);
+    font-weight:800;
+    font-size:.98rem;
+    letter-spacing:.03em;
+    text-transform:uppercase;
+    cursor:pointer;
+    box-shadow:0 12px 24px -10px rgba(214,40,40,.55);
+    transition:transform .12s ease, box-shadow .2s ease, background .3s ease, opacity .3s ease;
+  }
+
+  .register-btn:active{transform:scale(.97);}
+
+  .register-btn:focus-visible{
+    outline:2px solid var(--red-bright);
+    outline-offset:3px;
+  }
+
+  .register-btn.is-complete{
+    background:linear-gradient(135deg, #4d4d57, #3a3a42);
+    color:var(--gold-bright);
+    box-shadow:none;
+    cursor:not-allowed;
+  }
+
+  .register-btn:disabled{cursor:not-allowed;}
+
+  .btn-glove{margin-right:.35rem;}
+
+  .reset-link{
+    display:block;
+    margin:.85rem auto 0;
+    background:none;
+    border:none;
+    color:var(--text-muted);
+    font-family:var(--font-body);
+    font-size:.78rem;
+    text-decoration:underline;
+    text-decoration-color:transparent;
+    cursor:pointer;
+    transition:color .2s, text-decoration-color .2s;
+  }
+
+  .reset-link:hover{color:var(--text);text-decoration-color:var(--text-muted);}
+  .reset-link:focus-visible{outline:2px solid var(--text-muted);outline-offset:3px;}
+
+  /* ---------- Histórico ---------- */
+  .history{margin-top:16px;}
+  .history[hidden]{display:none;}
+
+  .history-title{
+    margin:0 0 .5rem;
+    font-size:.7rem;
+    letter-spacing:.08em;
+    text-transform:uppercase;
+    color:var(--text-muted);
+  }
+
+  .history-list{
+    list-style:none;
+    margin:0;
+    padding:0;
+    max-height:170px;
+    overflow-y:auto;
+    display:flex;
+    flex-direction:column;
+    gap:.4rem;
+  }
+
+  .history-item{
+    background:var(--panel-elevated);
+    border:1px solid var(--border);
+    border-radius:8px;
+    padding:.45rem .7rem;
+    font-family:var(--font-mono);
+    font-size:.78rem;
+    color:var(--text);
+  }
+
+  /* ---------- Confetti ---------- */
+  .confetti-layer{
+    position:fixed;
+    inset:0;
+    overflow:hidden;
+    pointer-events:none;
+    z-index:50;
+  }
+
+  .confetti-piece{
+    position:absolute;
+    top:-12px;
+    border-radius:2px;
+    animation-name:confettiFall;
+    animation-timing-function:ease-in;
+    animation-fill-mode:forwards;
+  }
+
+  @keyframes confettiFall{
+    0%{transform:translateY(0) rotate(0deg);opacity:1;}
+    100%{transform:translateY(110vh) rotate(var(--rot,360deg));opacity:0;}
+  }
+
+  @media (prefers-reduced-motion: reduce){
+    .fighter.hit #headGroup,
+    .fighter.hit .glove,
+    .fighter.hit .impact-burst,
+    .fighter.hit .impact-word{animation:none;}
+    #headGroup.stage-3 .stars-stage{animation:none;}
+  }
+</style>
+</head>
+<body>
+
+  <main class="card">
+    <header>
+      <p class="eyebrow">Ciclo de treino</p>
+      <h1 class="title">
+        <span class="title-num">Missão</span><span class="title-word">Graduação</span>
+      </h1>
+      <p class="matchup">Giovanni <span class="vs">vs</span> Procrastinação</p>
+      <p class="subtitle">Boxe &amp; Muay Thai</p>
+      <p class="subtitle-meta">Meta final: <time datetime="2026-07-07">07/07/2026</time></p>
+    </header>
+
+    <section class="fighter" aria-hidden="true">
+      <div class="impact-burst"></div>
+      <div class="impact-word" id="impactWord"></div>
+      <div class="glove"></div>
+
+      <svg id="bobblehead" class="bobblehead" viewBox="0 0 200 260" xmlns="http://www.w3.org/2000/svg">
+        <defs>
+          <linearGradient id="headGrad" x1="0" y1="0" x2="0" y2="1">
+            <stop offset="0%" stop-color="#D69A66"/>
+            <stop offset="100%" stop-color="#A8723C"/>
+          </linearGradient>
+        </defs>
+
+        <ellipse cx="100" cy="248" rx="58" ry="9" fill="#000000" opacity=".35"/>
+
+        <g class="pose-normal">
+          <rect x="58" y="150" width="84" height="92" rx="28" fill="#1E1E24"/>
+          <rect x="58" y="150" width="84" height="16" rx="8" fill="#D62828"/>
+          <circle cx="38" cy="180" r="22" fill="#D62828"/>
+          <circle cx="38" cy="180" r="22" fill="none" stroke="#8C1F1F" stroke-width="3"/>
+          <rect x="28" y="198" width="20" height="14" rx="6" fill="#8C1F1F"/>
+          <circle cx="162" cy="180" r="22" fill="#D62828"/>
+          <circle cx="162" cy="180" r="22" fill="none" stroke="#8C1F1F" stroke-width="3"/>
+          <rect x="152" y="198" width="20" height="14" rx="6" fill="#8C1F1F"/>
+        </g>
+
+        <g class="pose-victory">
+          <rect x="58" y="160" width="84" height="82" rx="26" fill="#1E1E24"/>
+          <rect x="58" y="160" width="84" height="14" rx="7" fill="#D4AF37"/>
+          <rect x="36" y="76" width="16" height="90" rx="8" fill="#1E1E24" transform="rotate(-20 44 121)"/>
+          <rect x="148" y="76" width="16" height="90" rx="8" fill="#1E1E24" transform="rotate(20 156 121)"/>
+          <circle cx="34" cy="64" r="19" fill="#D4AF37"/>
+          <circle cx="166" cy="64" r="19" fill="#D4AF37"/>
+        </g>
+
+        <g id="headGroup">
+          <rect x="86" y="128" width="28" height="32" rx="8" fill="#A8723C"/>
+          <ellipse cx="44" cy="96" rx="8" ry="13" fill="#A8723C"/>
+          <ellipse cx="156" cy="96" rx="8" ry="13" fill="#A8723C"/>
+          <circle cx="100" cy="92" r="54" fill="url(#headGrad)"/>
+          <path d="M50,66 Q100,46 150,66 L150,78 Q100,60 50,78 Z" fill="#D62828"/>
+          <g class="bandage">
+            <rect x="48" y="78" width="32" height="12" rx="5" fill="#EDE6D6" transform="rotate(-18 64 84)"/>
+            <line x1="56" y1="78" x2="56" y2="90" stroke="#C9BFA8" stroke-width="2" transform="rotate(-18 64 84)"/>
+            <line x1="72" y1="78" x2="72" y2="90" stroke="#C9BFA8" stroke-width="2" transform="rotate(-18 64 84)"/>
+          </g>
+          <path d="M58,108 Q60,148 100,156 Q140,148 142,108 Q140,134 100,139 Q60,134 58,108 Z" fill="#241B12"/>
+          <rect x="68" y="86" width="26" height="8" rx="4" fill="#241B12" transform="rotate(-6 81 90)"/>
+          <rect x="106" y="86" width="26" height="8" rx="4" fill="#241B12" transform="rotate(6 119 90)"/>
+          <g class="eyes-normal">
+            <circle cx="82" cy="100" r="4" fill="#241B12"/>
+            <circle cx="118" cy="100" r="4" fill="#241B12"/>
+          </g>
+          <g class="eyes-one-closed">
+            <circle cx="82" cy="100" r="4" fill="#241B12"/>
+            <line x1="112" y1="100" x2="124" y2="100" stroke="#241B12" stroke-width="3" stroke-linecap="round"/>
+          </g>
+          <g class="ko-face">
+            <g transform="translate(82,100)">
+              <line x1="-5" y1="-5" x2="5" y2="5" stroke="#241B12" stroke-width="2.5" stroke-linecap="round"/>
+              <line x1="-5" y1="5" x2="5" y2="-5" stroke="#241B12" stroke-width="2.5" stroke-linecap="round"/>
+            </g>
+            <g transform="translate(118,100)">
+              <line x1="-5" y1="-5" x2="5" y2="5" stroke="#241B12" stroke-width="2.5" stroke-linecap="round"/>
+              <line x1="-5" y1="5" x2="5" y2="-5" stroke="#241B12" stroke-width="2.5" stroke-linecap="round"/>
+            </g>
+            <path d="M93,121 Q100,133 107,121 Q100,127 93,121 Z" fill="#B5495F"/>
+          </g>
+          <g class="eyes-dizzy">
+            <g transform="translate(82,100)">
+              <line x1="-5" y1="-5" x2="5" y2="5" stroke="#241B12" stroke-width="2.5" stroke-linecap="round"/>
+              <line x1="-5" y1="5" x2="5" y2="-5" stroke="#241B12" stroke-width="2.5" stroke-linecap="round"/>
+            </g>
+            <g transform="translate(118,100)">
+              <line x1="-5" y1="-5" x2="5" y2="5" stroke="#241B12" stroke-width="2.5" stroke-linecap="round"/>
+              <line x1="-5" y1="5" x2="5" y2="-5" stroke="#241B12" stroke-width="2.5" stroke-linecap="round"/>
+            </g>
+          </g>
+          <path d="M90,119 Q100,124 110,119" stroke="#241B12" stroke-width="2.5" fill="none" stroke-linecap="round"/>
+          <g class="stars-stage">
+            <g transform="translate(58,34)"><path d="M0,-7 2,-2 7,-1 3,2 4,7 0,4 -4,7 -3,2 -7,-1 -2,-2 Z" fill="#D4AF37"/></g>
+            <g transform="translate(100,18)"><path d="M0,-7 2,-2 7,-1 3,2 4,7 0,4 -4,7 -3,2 -7,-1 -2,-2 Z" fill="#F1D27A"/></g>
+            <g transform="translate(142,34)"><path d="M0,-7 2,-2 7,-1 3,2 4,7 0,4 -4,7 -3,2 -7,-1 -2,-2 Z" fill="#D4AF37"/></g>
+          </g>
+        </g>
+      </svg>
+    </section>
+
+    <section class="scoreboard">
+      <div class="count-display">
+        <span id="countCurrent">0</span><span class="count-sep">/</span><span class="count-total">8</span>
+      </div>
+      <p class="count-label">treinos registrados</p>
+      <p class="remaining-label" id="remainingLabel"></p>
+      <div class="progress-track" id="progressTrack"></div>
+    </section>
+
+    <section class="stats">
+      <div class="stat-card">
+        <p class="stat-value" id="daysRemaining">--</p>
+        <p class="stat-label" id="daysLabel">dias até 07/07/2026</p>
+      </div>
+    </section>
+
+    <section class="phrase-box" aria-live="polite">
+      <p class="phrase-text" id="phraseText">Pronto para o primeiro round?</p>
+    </section>
+
+    <section class="congrats" id="congrats" hidden aria-live="polite">
+      <p class="congrats-emoji">🏆</p>
+      <h2 class="congrats-title">Graduação desbloqueada</h2>
+      <p class="congrats-text">Você completou os 8 treinos.</p>
+      <p class="congrats-text">Agora entre no tatame e conquiste sua faixa.</p>
+    </section>
+
+    <button type="button" class="register-btn" id="registerBtn">
+      <span class="btn-glove">🥊</span>Registrar treino
+    </button>
+
+    <section class="history" id="historySection" hidden>
+      <p class="history-title">Histórico de check-ins</p>
+      <ul class="history-list" id="historyList"></ul>
+    </section>
+
+    <button type="button" class="reset-link" id="resetBtn">Reiniciar progresso</button>
+  </main>
+
+  <div class="confetti-layer" id="confettiLayer" aria-hidden="true"></div>
+
+<script>
+(function(){
+  "use strict";
+
+  var STORAGE_KEY = "boxeMuayThaiTreinoProgress";
+  var STORAGE_KEY_HISTORY = "boxeMuayThaiTreinoHistorico";
+  var GOAL = 8;
+  var TARGET_DATE = new Date(2026, 6, 7); // 7 de julho de 2026
+  TARGET_DATE.setHours(0,0,0,0);
+
+  var phrases = [
+    "Você está um soco mais perto da graduação.",
+    "Disciplina acima da motivação.",
+    "Seu futuro faixa preta agradece.",
+    "Mais um golpe na procrastinação.",
+    "Ciryl sentiu essa.",
+    "Hoje você venceu.",
+    "O tatame recompensa quem aparece.",
+    "Faltam menos treinos do que ontem.",
+    "Você não está treinando sozinho. Seu objetivo está esperando.",
+    "Mais um round vencido."
+  ];
+
+  var impactWords = ["POW!", "BAM!", "WHACK!", "BOOM!"];
+
+  var prefersReducedMotion = window.matchMedia &&
+    window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+
+  var els = {
+    countCurrent: document.getElementById("countCurrent"),
+    daysRemaining: document.getElementById("daysRemaining"),
+    daysLabel: document.getElementById("daysLabel"),
+    remainingLabel: document.getElementById("remainingLabel"),
+    progressTrack: document.getElementById("progressTrack"),
+    phraseText: document.getElementById("phraseText"),
+    congrats: document.getElementById("congrats"),
+    registerBtn: document.getElementById("registerBtn"),
+    resetBtn: document.getElementById("resetBtn"),
+    fighter: document.querySelector(".fighter"),
+    bobblehead: document.getElementById("bobblehead"),
+    headGroup: document.getElementById("headGroup"),
+    impactWord: document.getElementById("impactWord"),
+    confettiLayer: document.getElementById("confettiLayer"),
+    historySection: document.getElementById("historySection"),
+    historyList: document.getElementById("historyList")
+  };
+
+  var count = loadProgress();
+  var history = loadHistory();
+  var lastPhraseIndex = -1;
+  var hitTimeout = null;
+
+  function loadProgress(){
+    var raw = localStorage.getItem(STORAGE_KEY);
+    var n = raw === null ? 0 : parseInt(raw, 10);
+    if (isNaN(n) || n < 0) return 0;
+    return Math.min(n, GOAL);
+  }
+
+  function saveProgress(){
+    localStorage.setItem(STORAGE_KEY, String(count));
+  }
+
+  function loadHistory(){
+    try {
+      var raw = localStorage.getItem(STORAGE_KEY_HISTORY);
+      var arr = raw ? JSON.parse(raw) : [];
+      return Array.isArray(arr) ? arr : [];
+    } catch (e){
+      return [];
+    }
+  }
+
+  function saveHistory(){
+    localStorage.setItem(STORAGE_KEY_HISTORY, JSON.stringify(history));
+  }
+
+  function pad(n){
+    return n < 10 ? "0" + n : String(n);
+  }
+
+  function formatTimestamp(date){
+    var d = pad(date.getDate());
+    var m = pad(date.getMonth() + 1);
+    var y = date.getFullYear();
+    var hh = pad(date.getHours());
+    var mm = pad(date.getMinutes());
+    return d + "/" + m + "/" + y + " - " + hh + ":" + mm;
+  }
+
+  function renderHistory(){
+    els.historyList.innerHTML = "";
+    if (history.length === 0){
+      els.historySection.hidden = true;
+      return;
+    }
+    els.historySection.hidden = false;
+    for (var i = history.length - 1; i >= 0; i--){
+      var li = document.createElement("li");
+      li.className = "history-item";
+      li.textContent = "🥊 " + history[i];
+      els.historyList.appendChild(li);
+    }
+  }
+
+  function getStage(n){
+    if (n >= GOAL) return 4;
+    if (n === 7) return 3;
+    if (n >= 5) return 2;
+    if (n >= 3) return 1;
+    return 0;
+  }
+
+  function applyStage(){
+    var stage = getStage(count);
+    for (var s = 0; s <= 4; s++){
+      els.headGroup.classList.remove("stage-" + s);
+    }
+    els.headGroup.classList.add("stage-" + stage);
+  }
+
+  function renderRemaining(){
+    var remaining = GOAL - count;
+    if (remaining <= 0){
+      els.remainingLabel.textContent = "";
+      els.remainingLabel.classList.remove("urgent");
+      return;
+    }
+    if (remaining === 1){
+      els.remainingLabel.textContent = "ÚLTIMO TREINO";
+      els.remainingLabel.classList.add("urgent");
+    } else {
+      els.remainingLabel.textContent = remaining + " treinos restantes para a graduação";
+      els.remainingLabel.classList.remove("urgent");
+    }
+  }
+
+  function buildSegments(){
+    els.progressTrack.innerHTML = "";
+    for (var i = 0; i < GOAL; i++){
+      var seg = document.createElement("div");
+      seg.className = "segment";
+      els.progressTrack.appendChild(seg);
+    }
+  }
+
+  function renderSegments(){
+    var segs = els.progressTrack.children;
+    for (var i = 0; i < segs.length; i++){
+      segs[i].classList.toggle("filled", i < count);
+      segs[i].classList.toggle("complete", count >= GOAL);
+    }
+  }
+
+  function renderCount(){
+    els.countCurrent.textContent = String(count);
+    els.countCurrent.classList.toggle("done", count >= GOAL);
+  }
+
+  function renderDays(){
+    var today = new Date();
+    today.setHours(0,0,0,0);
+    var diffDays = Math.round((TARGET_DATE - today) / 86400000);
+    var valueText, labelText;
+    if (diffDays > 0){
+      valueText = String(diffDays);
+      labelText = (diffDays === 1 ? "dia" : "dias") + " até 07/07/2026";
+    } else if (diffDays === 0){
+      valueText = "Hoje";
+      labelText = "é o dia da meta";
+    } else {
+      valueText = String(Math.abs(diffDays));
+      labelText = "dias após o prazo";
+    }
+    els.daysRemaining.textContent = valueText;
+    els.daysLabel.textContent = labelText;
+  }
+
+  function setPhrase(text){
+    els.phraseText.style.opacity = "0";
+    setTimeout(function(){
+      els.phraseText.textContent = text;
+      els.phraseText.style.opacity = "1";
+    }, 160);
+  }
+
+  function pickRandomPhrase(){
+    if (phrases.length === 1) return phrases[0];
+    var idx;
+    do {
+      idx = Math.floor(Math.random() * phrases.length);
+    } while (idx === lastPhraseIndex);
+    lastPhraseIndex = idx;
+    return phrases[idx];
+  }
+
+  function playHitAnimation(){
+    if (prefersReducedMotion) return;
+    els.impactWord.textContent = impactWords[Math.floor(Math.random() * impactWords.length)];
+    els.fighter.classList.remove("hit");
+    void els.fighter.offsetWidth;
+    els.fighter.classList.add("hit");
+    clearTimeout(hitTimeout);
+    hitTimeout = setTimeout(function(){
+      els.fighter.classList.remove("hit");
+    }, 1100);
+  }
+
+  function spawnConfetti(){
+    if (prefersReducedMotion) return;
+    var colors = ["#D62828", "#FF4B4B", "#D4AF37", "#F3EFE4", "#8C8C97"];
+    var total = 46;
+    for (var i = 0; i < total; i++){
+      (function(){
+        var piece = document.createElement("span");
+        piece.className = "confetti-piece";
+        var left = Math.random() * 100;
+        var duration = 2.2 + Math.random() * 1.6;
+        var delay = Math.random() * 0.4;
+        var rotate = Math.round(Math.random() * 360);
+        var color = colors[Math.floor(Math.random() * colors.length)];
+        var size = 6 + Math.random() * 6;
+        piece.style.left = left + "vw";
+        piece.style.background = color;
+        piece.style.width = size + "px";
+        piece.style.height = (size * 0.4) + "px";
+        piece.style.animationDuration = duration + "s";
+        piece.style.animationDelay = delay + "s";
+        piece.style.setProperty("--rot", rotate + "deg");
+        piece.addEventListener("animationend", function(){
+          piece.remove();
+        });
+        els.confettiLayer.appendChild(piece);
+      })();
+    }
+  }
+
+  function checkCompletion(justCompleted){
+    var isComplete = count >= GOAL;
+    els.bobblehead.classList.toggle("is-complete", isComplete);
+    els.registerBtn.disabled = isComplete;
+    els.registerBtn.classList.toggle("is-complete", isComplete);
+    els.registerBtn.innerHTML = isComplete
+      ? '<span class="btn-glove">🏆</span>Ciclo concluído'
+      : '<span class="btn-glove">🥊</span>Registrar treino';
+    els.congrats.hidden = !isComplete;
+    if (isComplete && justCompleted){
+      spawnConfetti();
+    }
+  }
+
+  function registerTraining(){
+    if (count >= GOAL) return;
+    count += 1;
+    saveProgress();
+    history.push(formatTimestamp(new Date()));
+    saveHistory();
+    renderCount();
+    renderSegments();
+    renderRemaining();
+    renderHistory();
+    applyStage();
+    playHitAnimation();
+    setPhrase(pickRandomPhrase());
+    checkCompletion(count === GOAL);
+  }
+
+  function resetProgress(){
+    var confirmed = window.confirm("Tem certeza que deseja reiniciar o progresso dos 8 treinos?");
+    if (!confirmed) return;
+    count = 0;
+    history = [];
+    saveProgress();
+    saveHistory();
+    renderCount();
+    renderSegments();
+    renderRemaining();
+    renderHistory();
+    applyStage();
+    checkCompletion(false);
+    setPhrase("Progresso reiniciado. Hora de voltar ao tatame.");
+  }
+
+  els.registerBtn.addEventListener("click", registerTraining);
+  els.resetBtn.addEventListener("click", resetProgress);
+
+  buildSegments();
+  renderCount();
+  renderSegments();
+  renderRemaining();
+  renderHistory();
+  applyStage();
+  renderDays();
+  checkCompletion(false);
+
+  if (count > 0 && count < GOAL){
+    els.phraseText.textContent = "Continue de onde você parou.";
+  } else if (count >= GOAL){
+    els.phraseText.textContent = "Ciclo completo! Reinicie quando quiser começar outro.";
+  }
+
+  setInterval(renderDays, 60000);
+})();
+</script>
+
+</body>
+</html>
